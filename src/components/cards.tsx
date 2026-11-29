@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Category, Product, Project } from "@/lib/data";
 import { ImagePlaceholder } from "./ui";
 import { RatingStars } from "./RatingStars";
+import { ImageCarousel } from "./ImageCarousel";
 
 export function CategoryCard({ category }: { category: Category }) {
   return (
@@ -42,27 +43,26 @@ export function ProductCard({
   const hasPrice = product.showPrice && product.price !== undefined;
   return (
     <div className="group">
-      <Link href={`/productos/${product.slug}`} className="block">
-        <div className="overflow-hidden bg-white">
-          {image ? (
-            <div className="relative aspect-square bg-white">
-              <Image
-                src={image.url}
-                alt={image.alt}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 100vw"
-                className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03] sm:p-4"
-              />
-            </div>
-          ) : (
+      <div className="overflow-hidden bg-white">
+        {image ? (
+          <ImageCarousel
+            images={product.images ?? []}
+            href={`/productos/${product.slug}`}
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 100vw"
+            label={`Fotos de ${product.name}`}
+          />
+        ) : (
+          <Link href={`/productos/${product.slug}`} className="block">
             <ImagePlaceholder
               label="Foto próximamente"
               ratio="aspect-square"
               tone="bg-white"
               className="transition-transform duration-500 group-hover:scale-[1.03]"
             />
-          )}
-        </div>
+          </Link>
+        )}
+      </div>
+      <Link href={`/productos/${product.slug}`} className="block">
         <div className="mt-4">
           {categoryName && (
             <p className="text-xs uppercase tracking-[0.15em] text-madera-oscuro">{categoryName}</p>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ImageCarousel } from "@/components/ImageCarousel";
 import { RatingStars } from "@/components/RatingStars";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/cards";
@@ -61,33 +62,14 @@ export default async function ProductPage({ params }: Props) {
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             {images.length > 0 ? (
-              <>
-                <div className="relative aspect-square bg-white">
-                  <Image
-                    src={images[0]!.url}
-                    alt={images[0]!.alt}
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="object-contain p-4 sm:p-6"
-                  />
-                </div>
-                {images.length > 1 && (
-                  <ul className="mt-3 grid grid-cols-3 gap-3">
-                    {images.slice(1).map((img) => (
-                      <li key={img.url} className="relative aspect-square bg-white">
-                        <Image
-                          src={img.url}
-                          alt={img.alt}
-                          fill
-                          sizes="(min-width: 1024px) 17vw, 33vw"
-                          className="object-contain p-2"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
+              <ImageCarousel
+                images={images}
+                priority
+                thumbs
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                imgClassName="object-contain p-4 sm:p-6"
+                label={`Fotos de ${product.name}`}
+              />
             ) : (
               <ImagePlaceholder label="Foto próximamente" ratio="aspect-square" tone="bg-white" />
             )}
