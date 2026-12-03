@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { mediaPublicUrl } from "@/lib/media";
+import { HERO_MODES, defaultHeroSchedule, isValidTime, type HeroMode } from "@/lib/hero-schedule";
 
 /** Textos editables de la portada y de «Nosotros» (se guardan en site_settings, clave "texts"). */
 export type Texts = {
@@ -15,6 +16,12 @@ export type Texts = {
   home_hero_image: string;
   home_story_image: string;
   about_image: string;
+  /** Hero día/noche: imagen nocturna, modo y horario (hora de Madrid, "HH:MM"). */
+  home_hero_image_night: string;
+  hero_mode: HeroMode;
+  hero_day_start: string;
+  hero_night_start: string;
+  hero_night_end: string;
   team1_name: string; team1_role: string; team1_image: string;
   team2_name: string; team2_role: string; team2_image: string;
   team3_name: string; team3_role: string; team3_image: string;
@@ -32,6 +39,11 @@ export const textKeys = [
   "home_hero_image",
   "home_story_image",
   "about_image",
+  "home_hero_image_night",
+  "hero_mode",
+  "hero_day_start",
+  "hero_night_start",
+  "hero_night_end",
   "team1_name", "team1_role", "team1_image",
   "team2_name", "team2_role", "team2_image",
   "team3_name", "team3_role", "team3_image",
@@ -53,6 +65,11 @@ export const defaultTexts: Texts = {
   home_hero_image: "",
   home_story_image: "",
   about_image: "",
+  home_hero_image_night: "",
+  hero_mode: defaultHeroSchedule.mode,
+  hero_day_start: defaultHeroSchedule.dayStart,
+  hero_night_start: defaultHeroSchedule.nightStart,
+  hero_night_end: defaultHeroSchedule.nightEnd,
   team1_name: "", team1_role: "", team1_image: "",
   team2_name: "", team2_role: "", team2_image: "",
   team3_name: "", team3_role: "", team3_image: "",
@@ -66,9 +83,14 @@ export function mergeTexts(saved: unknown): Texts {
     const obj = saved as Record<string, unknown>;
     for (const k of textKeys) {
       const v = obj[k];
-      if (typeof v === "string" && v.trim() !== "") out[k] = v.trim();
+      if (typeof v === "string" && v.trim() !== "") (out as Record<string, string>)[k] = v.trim();
     }
   }
+  // Valores del hero: si algo no es válido, se vuelve al valor por defecto.
+  if (!HERO_MODES.includes(out.hero_mode)) out.hero_mode = defaultHeroSchedule.mode;
+  if (!isValidTime(out.hero_day_start)) out.hero_day_start = defaultHeroSchedule.dayStart;
+  if (!isValidTime(out.hero_night_start)) out.hero_night_start = defaultHeroSchedule.nightStart;
+  if (!isValidTime(out.hero_night_end)) out.hero_night_end = defaultHeroSchedule.nightEnd;
   return out;
 }
 
@@ -95,6 +117,7 @@ export const getSiteContent = cache(async () => {
   const texts = await getTexts();
   const ids = [
     texts.home_hero_image,
+    texts.home_hero_image_night,
     texts.home_story_image,
     texts.about_image,
     texts.team1_image,
@@ -138,6 +161,7 @@ export const getSiteContent = cache(async () => {
   return {
     texts,
     hero: img(texts.home_hero_image, "Muebles Angulo"),
+    heroNight: img(texts.home_hero_image_night, "Muebles Angulo"),
     story: img(texts.home_story_image, "Muebles Angulo"),
     about: img(texts.about_image, "Muebles Angulo"),
     team,

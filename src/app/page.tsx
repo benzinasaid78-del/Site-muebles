@@ -6,6 +6,8 @@ import { getCategories, getProducts, getProjects, getServices } from "@/lib/data
 import { getCompany } from "@/lib/company";
 import Image from "next/image";
 import { getSiteContent } from "@/lib/texts";
+import { HeroImage } from "@/components/HeroImage";
+import { type HeroSchedule, currentPhase } from "@/lib/hero-schedule";
 import { pending, site } from "@/lib/site";
 
 export default async function HomePage() {
@@ -17,15 +19,21 @@ export default async function HomePage() {
   ]);
   const categoryName = new Map(categories.map((c) => [c.slug, c.name]));
   const company = await getCompany();
-  const { texts, hero, story } = await getSiteContent();
+  const { texts, hero, heroNight, story } = await getSiteContent();
+  const heroSchedule: HeroSchedule = {
+    mode: texts.hero_mode,
+    dayStart: texts.hero_day_start,
+    nightStart: texts.hero_night_start,
+    nightEnd: texts.hero_night_end,
+  };
 
   return (
     <>
       {/* Hero */}
       <section className="relative">
-        {hero ? (
+        {hero || heroNight ? (
           <div className="relative aspect-[4/5] bg-arena sm:aspect-[16/9] lg:aspect-[21/9]">
-            <Image src={hero.url} alt={hero.alt} fill priority sizes="100vw" className="object-cover" />
+            <HeroImage day={hero} night={heroNight} schedule={heroSchedule} initialPhase={currentPhase(heroSchedule)} />
           </div>
         ) : (
           <ImagePlaceholder

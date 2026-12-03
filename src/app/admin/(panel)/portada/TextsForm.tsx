@@ -34,7 +34,53 @@ export function TextsForm({ texts, media }: { texts: Texts; media: MediaOption[]
         <legend className="font-heading text-lg">Portada: cabecera</legend>
         <TextField name="home_hero_title" label="Título principal" maxLength={120} defaultValue={v?.home_hero_title ?? texts.home_hero_title} error={e.home_hero_title} />
         <TextArea name="home_hero_text" label="Texto bajo el título" rows={3} maxLength={300} defaultValue={v?.home_hero_text ?? texts.home_hero_text} error={e.home_hero_text} />
-        {imageBlock("home_hero_image", "Imagen principal (horizontal, mejor 1920×800 o más)")}
+      </fieldset>
+
+      <fieldset className="space-y-6 border-t border-arena pt-6">
+        <legend className="font-heading text-lg">Portada: imagen según el horario</legend>
+        <p className="text-sm text-carbon/70">
+          Esto solo se configura aquí: los visitantes no ven ningún botón. Imágenes horizontales, mejor 1920×800 o más.
+          Si falta una de las dos, la web usa la otra. Zona horaria: Europe/Madrid.
+        </p>
+        <div className="grid gap-6 sm:grid-cols-2">
+          {imageBlock("home_hero_image", "Imagen de día")}
+          {imageBlock("home_hero_image_night", "Imagen de noche")}
+        </div>
+
+        <div>
+          <p className="text-sm font-medium">Modo</p>
+          <div className="mt-2 space-y-2">
+            {(
+              [
+                ["auto", "Automático (según el horario)"],
+                ["day", "Siempre de día"],
+                ["night", "Siempre de noche"],
+              ] as const
+            ).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-3 text-sm">
+                <input
+                  type="radio"
+                  name="hero_mode"
+                  value={value}
+                  defaultChecked={(v?.hero_mode ?? texts.hero_mode) === value}
+                  className="h-5 w-5"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {e.hero_mode && <p role="alert" className="mt-1 text-sm text-red-800">{e.hero_mode}</p>}
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-3">
+          <TextField name="hero_day_start" type="time" label="Inicio del modo día" defaultValue={v?.hero_day_start ?? texts.hero_day_start} error={e.hero_day_start} />
+          <TextField name="hero_night_start" type="time" label="Inicio del modo noche" defaultValue={v?.hero_night_start ?? texts.hero_night_start} error={e.hero_night_start} />
+          <TextField name="hero_night_end" type="time" label="Fin del modo noche" defaultValue={v?.hero_night_end ?? texts.hero_night_end} error={e.hero_night_end} />
+        </div>
+        <p className="text-xs text-carbon/70">
+          Ejemplo: día 08:00, noche de 16:00 a 22:00 → de 08:00 a 16:00 y de 22:00 a 08:00 se ve la imagen de día.
+          El horario puede cruzar la medianoche (p. ej. noche de 22:00 a 08:00).
+        </p>
       </fieldset>
 
       <fieldset className="space-y-6 border-t border-arena pt-6">

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth";
 import { type FormState, fieldErrorsFrom, logActivity, snapshot, text } from "@/lib/admin";
+import { HERO_MODES, scheduleError } from "@/lib/hero-schedule";
 import { resolveImageField } from "@/lib/media-upload";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,10 +17,17 @@ const imageId = z
   .trim()
   .refine((v) => v === "" || z.string().uuid().safeParse(v).success, "Imagen no válida.");
 
+const time = z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida (HH:MM).");
+
 const schema = z.object({
   home_hero_image: imageId,
   home_story_image: imageId,
   about_image: imageId,
+  home_hero_image_night: imageId,
+  hero_mode: z.enum(HERO_MODES as unknown as [string, ...string[]], { message: "Modo no válido." }),
+  hero_day_start: time,
+  hero_night_start: time,
+  hero_night_end: time,
   team1_name: t(80), team1_role: t(80), team1_image: imageId,
   team2_name: t(80), team2_role: t(80), team2_image: imageId,
   team3_name: t(80), team3_role: t(80), team3_image: imageId,
@@ -42,6 +50,11 @@ export async function saveTexts(_prev: FormState, formData: FormData): Promise<F
     home_hero_image: f("home_hero_image"),
     home_story_image: f("home_story_image"),
     about_image: f("about_image"),
+    home_hero_image_night: f("home_hero_image_night"),
+    hero_mode: f("hero_mode"),
+    hero_day_start: f("hero_day_start"),
+    hero_night_start: f("hero_night_start"),
+    hero_night_end: f("hero_night_end"),
     team1_name: f("team1_name"), team1_role: f("team1_role"), team1_image: f("team1_image"),
     team2_name: f("team2_name"), team2_role: f("team2_role"), team2_image: f("team2_image"),
     team3_name: f("team3_name"), team3_role: f("team3_role"), team3_image: f("team3_image"),
@@ -58,10 +71,21 @@ export async function saveTexts(_prev: FormState, formData: FormData): Promise<F
     return { error: "Revisa los campos marcados.", fieldErrors: fieldErrorsFrom(parsed.error), values };
   }
 
+  if (parsed.data.hero_mode === "auto") {
+    const msg = scheduleError({
+      dayStart: parsed.data.hero_day_start,
+      nightStart: parsed.data.hero_night_start,
+      nightEnd: parsed.data.hero_night_end,
+    });
+    if (msg) {
+      return { error: "Revisa los campos marcados.", fieldErrors: { hero_night_start: msg }, values };
+    }
+  }
+
   // Fotos: se sube la nueva (si hay) o se mantiene/quita la actual.
   const data: Record<string, string> = { ...parsed.data };
   for (const key of [
-    "home_hero_image", "home_story_image", "about_image",
+    "home_hero_image", "home_hero_image_night", "home_story_image", "about_image",
     "team1_image", "team2_image", "team3_image", "team4_image",
   ]) {
     const r = await resolveImageField(formData, key, profile);
