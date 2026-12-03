@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ImageCarousel } from "@/components/ImageCarousel";
+import { ProductGallery } from "@/components/ProductGallery";
 import { RatingStars } from "@/components/RatingStars";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/cards";
@@ -62,14 +62,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             {images.length > 0 ? (
-              <ImageCarousel
-                images={images}
-                priority
-                thumbs
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                imgClassName="object-contain p-4 sm:p-6"
-                label={`Fotos de ${product.name}`}
-              />
+              <ProductGallery images={images} colors={product.colors ?? []} name={product.name} />
             ) : (
               <ImagePlaceholder label="Foto próximamente" ratio="aspect-square" tone="bg-white" />
             )}

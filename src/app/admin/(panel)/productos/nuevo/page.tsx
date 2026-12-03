@@ -35,6 +35,7 @@ export default async function NewProductPage() {
           media={[]}
           selectedIds={[]}
           mainId={null}
+          colors={[]}
         />
       </div>
     </>

@@ -5,7 +5,10 @@
  */
 
 /** Imagen de la mediateca (URL pública + texto alternativo). */
-export type MediaRef = { url: string; alt: string };
+export type MediaRef = { url: string; alt: string; id?: string };
+
+/** Color de un producto: nombre, color (#rrggbb) y sus fotos. */
+export type ProductColor = { name: string; hex: string; images: MediaRef[] };
 
 export type Category = {
   id: string;
@@ -40,6 +43,8 @@ export type Product = {
   ratingCount: number;
   /** Imágenes del producto; la primera es la principal. */
   images?: MediaRef[];
+  /** Colores disponibles (vacío si el producto no tiene variantes). */
+  colors?: ProductColor[];
 };
 
 export type Project = {

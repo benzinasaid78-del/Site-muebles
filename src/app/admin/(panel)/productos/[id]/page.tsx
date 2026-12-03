@@ -5,6 +5,7 @@ import { uuidSchema } from "@/lib/admin";
 import { loadMediaOptions } from "@/lib/admin-media";
 import { createClient } from "@/lib/supabase/server";
 import { ProductForm } from "../ProductForm";
+import type { ColorValue } from "../ColorsEditor";
 import { loadProductFormOptions } from "../options";
 
 export const metadata: Metadata = { title: "Editar producto" };
@@ -65,6 +66,21 @@ export default async function EditProductPage({
   const media = await loadMediaOptions(images.map((i) => i.media_id));
   const mainId = images.find((i) => i.is_main)?.media_id ?? null;
 
+  // Colores: se leen aparte; si la columna aún no existe, el formulario sigue funcionando.
+  const { data: colorRow } = await supabase.from("products").select("colors").eq("id", id).maybeSingle();
+  const rawColors = (colorRow as unknown as { colors?: unknown } | null)?.colors;
+  const colors: ColorValue[] = Array.isArray(rawColors)
+    ? (rawColors as Array<Record<string, unknown>>).flatMap((c) =>
+        typeof c?.name === "string" && typeof c?.hex === "string"
+          ? [{
+              name: c.name,
+              hex: c.hex,
+              media: Array.isArray(c.media) ? (c.media as unknown[]).filter((x): x is string => typeof x === "string") : [],
+            }]
+          : [],
+      )
+    : [];
+
   return (
     <>
       <h1 className="font-heading text-3xl">Editar producto</h1>
@@ -76,6 +92,11 @@ export default async function EditProductPage({
       {aviso === "imagenes" && (
         <p role="alert" className="mt-6 border border-red-700 px-4 py-3 text-sm text-red-800">
           El producto se guardó, pero las imágenes no. Vuelve a elegirlas y guarda de nuevo.
+        </p>
+      )}
+      {aviso === "colores" && (
+        <p role="alert" className="mt-6 border border-red-700 px-4 py-3 text-sm text-red-800">
+          El producto se guardó, pero los colores no. ¿Ejecutaste el SQL de colores en Supabase? Inténtalo de nuevo.
         </p>
       )}
       <div className="mt-8">
@@ -103,6 +124,7 @@ export default async function EditProductPage({
           media={media}
           selectedIds={images.map((i) => i.media_id)}
           mainId={mainId}
+          colors={colors}
         />
       </div>
     </>

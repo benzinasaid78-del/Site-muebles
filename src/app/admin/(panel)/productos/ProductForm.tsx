@@ -7,6 +7,7 @@ import { saveProduct } from "./actions";
 import type { FormState } from "@/lib/admin";
 import { slugify } from "@/lib/slug";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { ColorsEditor, type ColorValue } from "./ColorsEditor";
 import {
   Checkbox,
   FormError,
@@ -47,12 +48,14 @@ export function ProductForm({
   media,
   selectedIds,
   mainId,
+  colors,
 }: {
   product: ProductValues;
   categories: Array<{ id: string; name: string }>;
   media: MediaOption[];
   selectedIds: string[];
   mainId: string | null;
+  colors: ColorValue[];
 }) {
   const [state, action, pending] = useActionState(saveProduct, initial);
   const v = state.values;
@@ -232,6 +235,16 @@ export function ProductForm({
         )}
       </fieldset>
 
+      <fieldset className="space-y-4 border-t border-arena pt-6">
+        <legend className="font-heading text-lg">Colores (opcional)</legend>
+        {isNew ? (
+          <p className="text-sm text-carbon/70">
+            Guarda primero el producto con sus fotos; después podrás añadir los colores aquí.
+          </p>
+        ) : (
+          <ColorsEditor photos={media} initial={colors} />
+        )}
+      </fieldset>
 
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>

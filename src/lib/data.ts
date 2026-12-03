@@ -8,11 +8,12 @@ import {
   type Category,
   type MediaRef,
   type Product,
+  type ProductColor,
   type Project,
   type Service,
 } from "./demo-data";
 
-export type { Category, MediaRef, Product, Project, Service };
+export type { Category, MediaRef, Product, ProductColor, Project, Service };
 
 type MediaEmbed = { storage_path: string; alt_text: string | null } | null;
 
@@ -45,7 +46,8 @@ type ProductRow = {
   rating_avg: number | string | null;
   rating_count: number | null;
   categories: { slug: string } | null;
-  product_images: Array<{ position: number; is_main: boolean; media: MediaEmbed }> | null;
+  colors?: unknown;
+  product_images: Array<{ media_id: string; position: number; is_main: boolean; media: MediaEmbed }> | null;
 };
 
 function toMedia(m: MediaEmbed, fallbackAlt: string): MediaRef | undefined {
@@ -67,11 +69,28 @@ function mapCategory(r: CategoryRow): Category {
   };
 }
 
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
 function mapProduct(r: ProductRow): Product {
   const images = [...(r.product_images ?? [])]
     .sort((a, b) => Number(b.is_main) - Number(a.is_main) || a.position - b.position)
-    .map((i) => toMedia(i.media, r.name))
+    .map((i) => {
+      const m = toMedia(i.media, r.name);
+      return m ? { ...m, id: i.media_id } : undefined;
+    })
     .filter((m): m is MediaRef => m !== undefined);
+
+  // Colores: guardados como [{ name, hex, media: [ids de fotos del propio producto] }].
+  const colors: ProductColor[] = [];
+  if (Array.isArray(r.colors)) {
+    for (const c of r.colors as Array<Record<string, unknown>>) {
+      const name = typeof c?.name === "string" ? c.name.trim() : "";
+      const hex = typeof c?.hex === "string" ? c.hex : "";
+      if (!name || !HEX.test(hex)) continue;
+      const ids = Array.isArray(c.media) ? (c.media as unknown[]).filter((x): x is string => typeof x === "string") : [];
+      colors.push({ name, hex, images: ids.map((id) => images.find((im) => im.id === id)).filter((m): m is MediaRef => m !== undefined) });
+    }
+  }
 
   return {
     id: r.id,
@@ -92,11 +111,12 @@ function mapProduct(r: ProductRow): Product {
     ratingAvg: Number(r.rating_avg ?? 0) || 0,
     ratingCount: r.rating_count ?? 0,
     images,
+    colors,
   };
 }
 
 const PRODUCT_SELECT =
-  "id, slug, name, short_description, description, brand, reference, price, show_price, dimensions, materials, finishes, featured, rating_avg, rating_count, categories(slug), product_images(position, is_main, media:media_assets(storage_path, alt_text))";
+  "id, slug, name, short_description, description, brand, reference, price, show_price, dimensions, materials, finishes, featured, rating_avg, rating_count, colors, categories(slug), product_images(media_id, position, is_main, media:media_assets(storage_path, alt_text))";
 
 export async function getCategories(): Promise<Category[]> {
   try {
@@ -130,11 +150,20 @@ async function fetchPublishedProducts(): Promise<Product[]> {
       .order("created_at", { ascending: false })
       .limit(500);
   try {
-    let { data, error } = await run(PRODUCT_SELECT);
-    if (error) {
-      // Respaldo: si aún no se aplicó la migración de valoraciones, el catálogo debe seguir funcionando.
-      console.error("[data] productos (con valoraciones)", error.message);
-      ({ data, error } = await run(PRODUCT_SELECT.replace("rating_avg, rating_count, ", "")));
+    // Respaldo: si aún no se aplicaron las migraciones (colores, valoraciones), el catálogo debe seguir funcionando.
+    const variants = [
+      PRODUCT_SELECT,
+      PRODUCT_SELECT.replace("colors, ", ""),
+      PRODUCT_SELECT.replace("colors, ", "").replace("rating_avg, rating_count, ", ""),
+    ];
+    let data: unknown = null;
+    let error: { message: string } | null = null;
+    for (const select of variants) {
+      const res = await run(select);
+      data = res.data;
+      error = res.error;
+      if (!error) break;
+      console.error("[data] productos (variante)", error.message);
     }
     if (error) throw error;
     return ((data as unknown as ProductRow[] | null) ?? []).map(mapProduct);

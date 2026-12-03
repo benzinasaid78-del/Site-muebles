@@ -173,10 +173,44 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     redirect(`/admin/productos/${productId}?aviso=imagenes`);
   }
 
+  // Colores (solo si el formulario los trae; así un producto nuevo no borra nada).
+  if (formData.get("colors_present") === "1") {
+    const { error: colorErr } = await supabase
+      .from("products")
+      .update({ colors: parseColors(formData, new Set(images)) })
+      .eq("id", productId);
+    if (colorErr) {
+      console.error("[productos] error en colores", { code: colorErr.code, message: colorErr.message });
+      redirect(`/admin/productos/${productId}?aviso=colores`);
+    }
+  }
+
   revalidatePath("/admin/productos");
   revalidatePath("/productos");
   revalidatePath(`/productos/${parsed.data.slug}`);
   redirect(uploadNote ? `/admin/productos/${productId}?aviso=fotos` : "/admin/productos?guardado=1");
+}
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+const MAX_COLORS = 8;
+
+/** Lee los colores del formulario; solo admite fotos que pertenecen al propio producto. */
+function parseColors(formData: FormData, allowed: Set<string>) {
+  const out: Array<{ name: string; hex: string; media: string[] }> = [];
+  for (let i = 0; i < MAX_COLORS; i++) {
+    const name = text(formData, `color_${i}_name`).slice(0, 40);
+    const hex = text(formData, `color_${i}_hex`).toLowerCase();
+    if (!name || !HEX_COLOR.test(hex)) continue;
+    const media = [
+      ...new Set(
+        formData
+          .getAll(`color_${i}_media`)
+          .filter((v): v is string => typeof v === "string" && allowed.has(v)),
+      ),
+    ];
+    out.push({ name, hex, media });
+  }
+  return out;
 }
 
 function failure(
