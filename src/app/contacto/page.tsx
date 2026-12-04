@@ -11,6 +11,16 @@ export const metadata: Metadata = {
   description: "Contacta con Muebles Angulo en Barbastro, Huesca.",
 };
 
+/** Quita "N", "p2", "piso 2"… que despistan al buscador de mapas. */
+function cleanAddress(a: string): string {
+  return a
+    .replace(/\b(?:n|nº|n\.º|núm|num)\.?\s*(?=\d)/gi, "")
+    .replace(/\b(?:p|pl|piso|planta)\.?\s?\d+\s?[ºª°]?(?=\s|,|$)/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/[\s,]+$/, "")
+    .trim();
+}
+
 type Props = { searchParams: Promise<{ producto?: string }> };
 
 export default async function ContactPage({ searchParams }: Props) {
@@ -57,8 +67,11 @@ export default async function ContactPage({ searchParams }: Props) {
               <dd>{pending(company.hours, "horario")}</dd>
             </div>
           </dl>
-          {company.address ? (
-            <MapaContacto query={`${company.address}, ${site.locality}, ${site.province}, España`} />
+          {company.address || company.mapQuery ? (
+            <MapaContacto
+              query={company.mapQuery ?? `${cleanAddress(company.address ?? "")}, ${site.locality}, ${site.province}, España`}
+              label={company.address}
+            />
           ) : (
             <div className="mt-8 flex aspect-[4/3] items-center justify-center bg-arena px-4 text-center text-xs uppercase tracking-[0.15em] text-carbon/60">
               Mapa: pendiente de dirección verificada

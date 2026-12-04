@@ -6,7 +6,7 @@ import { useState } from "react";
  * Mapa de la dirección. Hasta que el visitante pulsa «Mostrar mapa» no se conecta con Google,
  * así no se cargan cookies de terceros sin su elección. «Cómo llegar» abre la app de mapas del móvil.
  */
-export function MapaContacto({ query }: { query: string }) {
+export function MapaContacto({ query, label }: { query: string; label?: string | null }) {
   const [open, setOpen] = useState(false);
   const q = encodeURIComponent(query);
 
@@ -16,14 +16,14 @@ export function MapaContacto({ query }: { query: string }) {
         {open ? (
           <iframe
             title="Mapa de Muebles Angulo"
-            src={`https://www.google.com/maps?q=${q}&output=embed`}
+            src={`https://www.google.com/maps?q=${q}&z=17&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="absolute inset-0 h-full w-full border-0"
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-            <p className="text-sm text-carbon/80">{query}</p>
+            <p className="text-sm text-carbon/80">{label ?? query}</p>
             <button
               type="button"
               onClick={() => setOpen(true)}

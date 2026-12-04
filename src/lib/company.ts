@@ -9,6 +9,8 @@ export type Company = {
   legalName: string | null;
   taxId: string | null;
   address: string | null;
+  /** Opcional: coordenadas o dirección simple para el mapa (si la dirección normal no se localiza). */
+  mapQuery: string | null;
   phone: string | null;
   /** Solo dígitos con prefijo de país, p. ej. 34XXXXXXXXX. */
   whatsapp: string | null;
@@ -23,6 +25,7 @@ export const emptyCompany: Company = {
   legalName: null,
   taxId: null,
   address: null,
+  mapQuery: null,
   phone: null,
   whatsapp: null,
   email: null,
@@ -50,6 +53,7 @@ export function companyFromSettings(rows: Array<{ key: string; value: unknown }>
     legalName: str(company, "legal_name"),
     taxId: str(company, "tax_id"),
     address: str(company, "address"),
+    mapQuery: str(company, "map_query"),
     phone: str(company, "phone"),
     whatsapp: str(company, "whatsapp"),
     email: str(company, "email"),

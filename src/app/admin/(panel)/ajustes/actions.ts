@@ -23,6 +23,7 @@ const settingsSchema = z.object({
     .refine((v) => v === "" || /^[A-Za-z0-9.\-]+$/.test(v), "Solo letras, números, puntos y guiones.")
     .transform((v) => (v === "" ? null : v.toUpperCase())),
   address: optionalText(250),
+  map_query: optionalText(150),
   phone: z
     .string()
     .trim()
@@ -55,6 +56,7 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
     legal_name: text(formData, "legal_name"),
     tax_id: text(formData, "tax_id"),
     address: text(formData, "address"),
+    map_query: text(formData, "map_query"),
     phone: text(formData, "phone"),
     whatsapp: text(formData, "whatsapp"),
     email: text(formData, "email"),
@@ -81,6 +83,7 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
           legal_name: d.legal_name,
           tax_id: d.tax_id,
           address: d.address,
+          map_query: d.map_query,
           phone: d.phone,
           whatsapp: d.whatsapp,
           email: d.email,

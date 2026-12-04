@@ -39,6 +39,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
             legal_name: c.legalName ?? "",
             tax_id: c.taxId ?? "",
             address: c.address ?? "",
+            map_query: c.mapQuery ?? "",
             phone: c.phone ?? "",
             whatsapp: c.whatsapp ?? "",
             email: c.email ?? "",

@@ -9,6 +9,7 @@ export type SettingsValues = {
   legal_name: string;
   tax_id: string;
   address: string;
+  map_query: string;
   phone: string;
   whatsapp: string;
   email: string;
@@ -34,6 +35,10 @@ export function SettingsForm({ settings }: { settings: SettingsValues }) {
         <TextField name="legal_name" label="Razón social" maxLength={150} defaultValue={v?.legal_name ?? settings.legal_name} error={e.legal_name} />
         <TextField name="tax_id" label="NIF/CIF" maxLength={20} defaultValue={v?.tax_id ?? settings.tax_id} error={e.tax_id} />
         <TextField name="address" label="Dirección" maxLength={250} defaultValue={v?.address ?? settings.address} error={e.address} />
+        <TextField name="map_query" label="Ubicación para el mapa (opcional)" maxLength={150} defaultValue={v?.map_query ?? settings.map_query} error={e.map_query} />
+        <p className="-mt-3 text-xs text-carbon/70">
+          Si el mapa no marca bien tu local, pega aquí las coordenadas (en Google Maps, mantén pulsado sobre el local y copia los números de arriba, por ejemplo 42.0357, 0.1272) o una dirección más simple.
+        </p>
       </fieldset>
 
       <fieldset className="space-y-6 border-t border-arena pt-6">
