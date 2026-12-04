@@ -72,9 +72,9 @@ function mapCategory(r: CategoryRow): Category {
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function mapProduct(r: ProductRow): Product {
-  const images = [...(r.product_images ?? [])]
+  const images: MediaRef[] = [...(r.product_images ?? [])]
     .sort((a, b) => Number(b.is_main) - Number(a.is_main) || a.position - b.position)
-    .map((i) => {
+    .map((i): MediaRef | undefined => {
       const m = toMedia(i.media, r.name);
       return m ? { ...m, id: i.media_id } : undefined;
     })
