@@ -35,7 +35,7 @@ const reportOnlyCsp = [
   `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin}`.trim(),
-  "frame-src 'none'",
+  "frame-src https://www.google.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

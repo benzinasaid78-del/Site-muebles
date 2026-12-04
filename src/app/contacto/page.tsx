@@ -4,6 +4,7 @@ import { getProduct } from "@/lib/data";
 import { getCompany } from "@/lib/company";
 import { pending, site } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
+import { MapaContacto } from "./MapaContacto";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -56,10 +57,13 @@ export default async function ContactPage({ searchParams }: Props) {
               <dd>{pending(company.hours, "horario")}</dd>
             </div>
           </dl>
-          {/* Google Maps: se añade cuando haya dirección verificada y tras el consentimiento de cookies (Fase 7). */}
-          <div className="mt-8 flex aspect-[4/3] items-center justify-center bg-arena px-4 text-center text-xs uppercase tracking-[0.15em] text-carbon/60">
-            Mapa: pendiente de dirección verificada
-          </div>
+          {company.address ? (
+            <MapaContacto query={`${company.address}, ${site.locality}, ${site.province}, España`} />
+          ) : (
+            <div className="mt-8 flex aspect-[4/3] items-center justify-center bg-arena px-4 text-center text-xs uppercase tracking-[0.15em] text-carbon/60">
+              Mapa: pendiente de dirección verificada
+            </div>
+          )}
         </aside>
       </Container>
     </>
