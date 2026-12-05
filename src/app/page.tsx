@@ -4,7 +4,7 @@ import { Reveal } from "@/components/Reveal";
 import { ButtonLink, Container, ImagePlaceholder, SectionHeading } from "@/components/ui";
 import { getCategories, getProducts, getProjects, getServices } from "@/lib/data";
 import { getCompany } from "@/lib/company";
-import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
 import { getSiteContent } from "@/lib/texts";
 import { HeroImage } from "@/components/HeroImage";
 import { type HeroSchedule, currentPhase } from "@/lib/hero-schedule";
@@ -165,13 +165,15 @@ export default async function HomePage() {
       <section className="pt-20 sm:pt-28">
         <Container className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           {story ? (
+            <Reveal>
             <div className="relative aspect-[4/3] bg-arena">
-              <Image src={story.url} alt={story.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <FadeImage src={story.url} alt={story.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
             </div>
+            </Reveal>
           ) : (
             <ImagePlaceholder label="Foto del showroom (demostración)" ratio="aspect-[4/3]" />
           )}
-          <div>
+          <Reveal delay={0.12}>
             <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-madera-oscuro">
               Nuestra historia
             </p>
@@ -186,7 +188,7 @@ export default async function HomePage() {
                 Conócenos
               </ButtonLink>
             </div>
-          </div>
+          </Reveal>
         </Container>
       </section>
 

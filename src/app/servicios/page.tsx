@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonLink, Container, PageIntro } from "@/components/ui";
+import { Reveal } from "@/components/Reveal";
 import { getServices } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -25,9 +26,11 @@ export default async function ServicesPage() {
           <ol className="grid gap-x-12 gap-y-10 md:grid-cols-2">
             {services.map((s, i) => (
               <li key={s.slug} className="border-t border-carbon/30 pt-6">
-                <p className="text-sm text-madera-oscuro">{String(i + 1).padStart(2, "0")}</p>
-                <h2 className="mt-1 font-heading text-2xl">{s.title}</h2>
-                <p className="mt-3 leading-relaxed text-carbon/80">{s.description}</p>
+                <Reveal>
+                  <p className="text-sm text-madera-oscuro">{String(i + 1).padStart(2, "0")}</p>
+                  <h2 className="mt-1 font-heading text-2xl">{s.title}</h2>
+                  <p className="mt-3 leading-relaxed text-carbon/80">{s.description}</p>
+                </Reveal>
               </li>
             ))}
           </ol>

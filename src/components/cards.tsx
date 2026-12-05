@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
+import { Reveal } from "@/components/Reveal";
 import Link from "next/link";
 import type { Category, Product, Project } from "@/lib/data";
 import { ImagePlaceholder } from "./ui";
@@ -7,11 +8,12 @@ import { ImageCarousel } from "./ImageCarousel";
 
 export function CategoryCard({ category }: { category: Category }) {
   return (
+    <Reveal>
     <Link href={`/colecciones/${category.slug}`} className="group block">
       <div className="overflow-hidden">
         {category.cover ? (
           <div className="relative aspect-[4/5] bg-arena">
-            <Image
+            <FadeImage
               src={category.cover.url}
               alt={category.cover.alt}
               fill
@@ -29,6 +31,7 @@ export function CategoryCard({ category }: { category: Category }) {
       </div>
       <h3 className="mt-4 font-heading text-xl group-hover:underline">{category.name}</h3>
     </Link>
+    </Reveal>
   );
 }
 
@@ -43,6 +46,7 @@ export function ProductCard({
   const hasPrice = product.showPrice && product.price !== undefined;
   const longText = product.shortDescription.length > 90;
   return (
+    <Reveal className="h-full">
     <div className="group flex h-full flex-col">
       <div className="overflow-hidden bg-white">
         {image ? (
@@ -94,16 +98,18 @@ export function ProductCard({
         />
       </div>
     </div>
+    </Reveal>
   );
 }
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
+    <Reveal>
     <Link href={`/proyectos/${project.slug}`} className="group block">
       <div className="overflow-hidden">
         {project.cover ? (
           <div className="relative aspect-[4/3] bg-arena">
-            <Image
+            <FadeImage
               src={project.cover.url}
               alt={project.cover.alt}
               fill
@@ -124,5 +130,6 @@ export function ProjectCard({ project }: { project: Project }) {
       </p>
       <h3 className="mt-1 font-heading text-xl group-hover:underline">{project.title}</h3>
     </Link>
+    </Reveal>
   );
 }

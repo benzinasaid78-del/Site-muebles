@@ -3,6 +3,7 @@ import { Container, PageIntro } from "@/components/ui";
 import { getProduct } from "@/lib/data";
 import { getCompany } from "@/lib/company";
 import { pending, site } from "@/lib/site";
+import { Reveal } from "@/components/Reveal";
 import { ContactForm } from "./ContactForm";
 import { MapaContacto } from "./MapaContacto";
 
@@ -39,10 +40,13 @@ export default async function ContactPage({ searchParams }: Props) {
       />
       <Container className="grid gap-14 pt-12 sm:pt-16 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <ContactForm defaultSubject={defaultSubject} />
+          <Reveal>
+            <ContactForm defaultSubject={defaultSubject} />
+          </Reveal>
         </div>
 
         <aside className="lg:col-span-2">
+          <Reveal delay={0.12}>
           <h2 className="font-heading text-2xl">Datos de contacto</h2>
           <dl className="mt-4 space-y-4 text-sm">
             <div>
@@ -77,6 +81,7 @@ export default async function ContactPage({ searchParams }: Props) {
               Mapa: pendiente de dirección verificada
             </div>
           )}
+          </Reveal>
         </aside>
       </Container>
     </>

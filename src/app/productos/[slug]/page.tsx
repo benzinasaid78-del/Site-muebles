@@ -16,7 +16,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) return {};
-  return { title: product.name, description: product.shortDescription };
+  const photo = product.images?.[0];
+  return {
+    title: product.name,
+    description: product.shortDescription,
+    // Al compartir el enlace en WhatsApp/Facebook aparece la foto del producto.
+    openGraph: {
+      type: "website",
+      locale: "es_ES",
+      siteName: "Muebles Angulo",
+      title: product.name,
+      description: product.shortDescription,
+      images: photo ? [{ url: photo.url, alt: photo.alt }] : [{ url: "/og-image.jpg", width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image", images: [photo ? photo.url : "/og-image.jpg"] },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {

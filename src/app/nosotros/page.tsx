@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Container, ImagePlaceholder, PageIntro, SectionHeading } from "@/components/ui";
 import { getCompany } from "@/lib/company";
-import Image from "next/image";
+import { Reveal } from "@/components/Reveal";
+import { FadeImage } from "@/components/FadeImage";
 import { getSiteContent } from "@/lib/texts";
 import { pending, site } from "@/lib/site";
 
@@ -22,13 +23,15 @@ export default async function AboutPage() {
       />
       <Container className="grid gap-10 pt-12 md:grid-cols-2 md:gap-16 sm:pt-16">
         {about ? (
-          <div className="relative aspect-[4/3] bg-arena">
-            <Image src={about.url} alt={about.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-          </div>
+          <Reveal>
+            <div className="relative aspect-[4/3] bg-arena">
+              <FadeImage src={about.url} alt={about.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            </div>
+          </Reveal>
         ) : (
           <ImagePlaceholder label="Foto del showroom (demostración)" ratio="aspect-[4/3]" />
         )}
-        <div>
+        <Reveal delay={0.12}>
           <h2 className="font-heading text-2xl">Nuestra historia</h2>
           <p className="mt-3 whitespace-pre-line leading-relaxed text-carbon/80">
             {texts.about_history}
@@ -37,7 +40,7 @@ export default async function AboutPage() {
           <p className="mt-3 whitespace-pre-line leading-relaxed text-carbon/80">
             {texts.about_values}
           </p>
-        </div>
+        </Reveal>
       </Container>
 
       {team.length > 0 && (
@@ -46,15 +49,17 @@ export default async function AboutPage() {
           <ul className="grid grid-cols-2 gap-5 md:grid-cols-4">
             {team.map((m) => (
               <li key={m.name}>
+                <Reveal>
                 {m.image ? (
                   <div className="relative aspect-[3/4] bg-arena">
-                    <Image src={m.image.url} alt={m.image.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+                    <FadeImage src={m.image.url} alt={m.image.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
                   </div>
                 ) : (
                   <ImagePlaceholder label={m.name} ratio="aspect-[3/4]" />
                 )}
                 <p className="mt-3 font-heading text-lg">{m.name}</p>
                 {m.role && <p className="text-sm text-carbon/70">{m.role}</p>}
+                </Reveal>
               </li>
             ))}
           </ul>

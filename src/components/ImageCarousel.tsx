@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -66,7 +66,7 @@ export function ImageCarousel({
         >
           {images.map((img, i) => {
             const picture = (
-              <Image
+              <FadeImage
                 src={img.url}
                 alt={img.alt}
                 fill
@@ -127,7 +127,7 @@ export function ImageCarousel({
                 aria-label={`Ver foto ${i + 1}`}
                 className={`relative block aspect-square w-full bg-white ${i === index ? "ring-1 ring-carbon" : "opacity-70 hover:opacity-100"}`}
               >
-                <Image src={img.url} alt="" fill sizes="120px" className="object-contain p-1" />
+                <FadeImage src={img.url} alt="" fill sizes="120px" className="object-contain p-1" />
               </button>
             </li>
           ))}

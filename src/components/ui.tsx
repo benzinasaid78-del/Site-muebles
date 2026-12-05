@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -117,13 +118,15 @@ export function PageIntro({
   return (
     <section className="border-b border-arena bg-crema pb-12 pt-16 sm:pb-16 sm:pt-24">
       <Container>
-        {eyebrow && (
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-madera-oscuro">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="max-w-3xl font-heading text-4xl leading-tight sm:text-5xl">{title}</h1>
-        {intro && <p className="mt-5 max-w-2xl leading-relaxed text-carbon/80">{intro}</p>}
+        <Reveal>
+          {eyebrow && (
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-madera-oscuro">
+              {eyebrow}
+            </p>
+          )}
+          <h1 className="max-w-3xl font-heading text-4xl leading-tight sm:text-5xl">{title}</h1>
+          {intro && <p className="mt-5 max-w-2xl leading-relaxed text-carbon/80">{intro}</p>}
+        </Reveal>
       </Container>
     </section>
   );

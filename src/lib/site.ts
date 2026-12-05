@@ -8,7 +8,12 @@ export const site = {
   locality: "Barbastro",
   province: "Huesca",
   country: "España",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Prioridad: variable propia; si no, el dominio de producción que Vercel expone; si no, local.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
 };
 
 export function pending(value: string | null, label: string): string {

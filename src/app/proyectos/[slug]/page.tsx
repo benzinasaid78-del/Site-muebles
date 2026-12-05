@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
 import { notFound } from "next/navigation";
 import { Container, ImagePlaceholder, PageIntro } from "@/components/ui";
 import { getProject } from "@/lib/data";
@@ -27,7 +27,7 @@ export default async function ProjectPage({ params }: Props) {
           <ul className="grid gap-5 md:grid-cols-2">
             {gallery.map((img, i) => (
               <li key={img.url} className="relative aspect-[4/3] bg-arena">
-                <Image
+                <FadeImage
                   src={img.url}
                   alt={img.alt}
                   fill
