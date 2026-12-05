@@ -36,10 +36,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${lora.variable} ${inter.variable}`}>
       <body className="min-h-screen">
-        {/* Sin JavaScript, las animaciones de aparición no deben dejar el contenido invisible. */}
-        <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
-        </noscript>
         <SiteChrome header={<Header />} footer={<Footer />} banner={<CookieBanner />}>
           {children}
         </SiteChrome>

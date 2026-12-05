@@ -1,13 +1,16 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /**
- * Aparición suave al hacer scroll (sube unos píxeles y se funde).
- * - Dentro de una lista (<li>) calcula solo un pequeño retardo según su posición, para que
- *   las tarjetas de una misma fila entren una tras otra.
- * - Se desactiva con "reducir movimiento". Sin JavaScript el contenido se ve igualmente (ver layout).
+ * Aparición suave al hacer scroll.
+ *
+ * Importante: el HTML del servidor siempre llega VISIBLE. Solo cuando la página ya cargó en el
+ * navegador, lo que queda por debajo de la pantalla se oculta y se muestra al acercarse.
+ * Así nada se queda en blanco si el móvil tarda en cargar el JavaScript, si se restaura el scroll
+ * al actualizar, o si JavaScript está desactivado.
+ * - Dentro de una lista (<li>) las tarjetas de una misma fila entran con un pequeño retardo escalonado.
+ * - Con "reducir movimiento" activado no hay animación.
  */
 export function Reveal({
   children,
@@ -18,31 +21,54 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"idle" | "hidden" | "shown">("idle");
   const [auto, setAuto] = useState(0);
 
   useEffect(() => {
-    const li = ref.current?.closest("li");
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Lo que ya está en pantalla (o por encima) se deja tal cual, sin ocultarlo.
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.95) return;
+
+    const li = el.closest("li");
     const parent = li?.parentElement;
     if (li && parent) {
       const index = Array.prototype.indexOf.call(parent.children, li) as number;
       setAuto((index % 4) * 0.08);
     }
+
+    setState("hidden");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setState("shown");
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
-  if (reduce) return <div className={className}>{children}</div>;
   return (
-    <motion.div
+    <div
       ref={ref}
-      data-reveal
-      className={className}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.7, delay: delay + auto, ease: [0.22, 1, 0.36, 1] }}
+      className={`${className ?? ""} ${state === "hidden" ? "opacity-0 translate-y-5" : ""}`}
+      style={
+        state === "idle"
+          ? undefined
+          : {
+              transition: "opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)",
+              transitionDelay: state === "shown" ? `${delay + auto}s` : "0s",
+            }
+      }
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
